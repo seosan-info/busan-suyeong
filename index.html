@@ -3573,7 +3573,7 @@ function nsEach(list, limit, fn){
     for (let j = 0; j < Math.min(limit, list.length); j++) run();
   });
 }
-/* 수영구 정류장 전체(약 1,700곳) — 12시간 캐시 */
+/* 부산 정류장 전체(약 8,400곳) — 12시간 캐시 */
 function nsStops(){
   try {
     const raw = localStorage.getItem('busan-suyeong_stops_v1');
@@ -3584,8 +3584,9 @@ function nsStops(){
   } catch(e){}
   const one = (pg, tryN) => nsItems('BusSttnInfoInqireService/getSttnNoList', { cityCode:NS_CITY, numOfRows:1000, pageNo:pg })
     .catch(e => (tryN > 1 ? new Promise(r => setTimeout(r, 700)).then(() => one(pg, tryN - 1)) : Promise.reject(e)));
-  return Promise.all([one(1, 2), one(2, 2).catch(() => [])]).then(parts => {
-    const v = parts[0].concat(parts[1]).map(s => ({
+  const pages = [1,2,3,4,5,6,7,8,9];
+  return Promise.all(pages.map(pg => one(pg, 2).catch(() => []))).then(parts => {
+    const v = parts.reduce((a,b) => a.concat(b), []).map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
